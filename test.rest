@@ -1,0 +1,30 @@
+
+GET http://localhost:3000/tasks
+
+GET http://localhost:3000/tasks/1
+
+GET http://localhost:3000/tasks/99
+
+POST http://localhost:3000/tasks
+Content-Type: application/json
+
+{ "title": "Learn Express", "description": "Day 1", "priority": "medium" }
+
+POST http://localhost:3000/tasks
+Content-Type: application/json
+
+{ "description": "no title here" }
+
+DELETE http://localhost:3000/tasks/2
+
+DELETE http://localhost:3000/tasks/99
+
+PUT http://localhost:3000/tasks/1
+Content-Type: application/json
+
+{ "title": "Finish homework", "description": "Maths", "priority": "high", "completed": false }
+
+PATCH http://localhost:3000/tasks/1
+Content-Type: application/json
+
+{ "completed": true }
