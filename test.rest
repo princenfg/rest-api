@@ -1,30 +1,80 @@
+@baseUrl = http://localhost:3000
+@ownerEmail = owner@example.test
+@otherEmail = other@example.test
+@demoPassword = demo-password-123
 
-GET http://localhost:3000/tasks
+### Tasks require a session (run before signing in or after logout)
+GET {{baseUrl}}/tasks
 
-GET http://localhost:3000/tasks/1
-
-GET http://localhost:3000/tasks/99
-
-POST http://localhost:3000/tasks
+### Register the first user. REST Client saves the session cookie.
+POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
-{ "title": "Learn Express", "description": "Day 1", "priority": "medium" }
+{ "name": "Task Owner", "email": "{{ownerEmail}}", "password": "{{demoPassword}}" }
 
-POST http://localhost:3000/tasks
+### Log in as the first user if the account already exists
+POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
-{ "description": "no title here" }
+{ "email": "{{ownerEmail}}", "password": "{{demoPassword}}" }
 
-DELETE http://localhost:3000/tasks/2
-
-DELETE http://localhost:3000/tasks/99
-
-PUT http://localhost:3000/tasks/1
+### Create a task
+# @name createTask
+POST {{baseUrl}}/tasks
 Content-Type: application/json
 
-{ "title": "Finish homework", "description": "Maths", "priority": "high", "completed": false }
+{ "title": "Learn Prisma", "description": "Apply the first migration", "priority": "high" }
 
-PATCH http://localhost:3000/tasks/1
+### List the first user's tasks
+GET {{baseUrl}}/tasks
+
+### Read one task
+GET {{baseUrl}}/tasks/{{createTask.response.body.$.id}}
+
+### Update a task and mark it complete
+PUT {{baseUrl}}/tasks/{{createTask.response.body.$.id}}
 Content-Type: application/json
 
-{ "completed": true }
+{ "title": "Finish the Prisma exercise", "description": null, "priority": "medium", "completed": true }
+
+### Zod rejects a missing title (400)
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{ "description": "A task needs a title" }
+
+### Sign out
+POST {{baseUrl}}/auth/logout
+
+### Register the second user
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{ "name": "Other User", "email": "{{otherEmail}}", "password": "{{demoPassword}}" }
+
+### Log in as the second user if the account already exists
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{otherEmail}}", "password": "{{demoPassword}}" }
+
+### The second user can't read the first user's task (404)
+GET {{baseUrl}}/tasks/{{createTask.response.body.$.id}}
+
+### The second user can't edit the first user's task (404)
+PUT {{baseUrl}}/tasks/{{createTask.response.body.$.id}}
+Content-Type: application/json
+
+{ "title": "Update another owner's task", "completed": false }
+
+### The second user can't delete the first user's task (404)
+DELETE {{baseUrl}}/tasks/{{createTask.response.body.$.id}}
+
+### Return to the first user's session
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{ownerEmail}}", "password": "{{demoPassword}}" }
+
+### The owner can delete their own task (204)
+DELETE {{baseUrl}}/tasks/{{createTask.response.body.$.id}}
